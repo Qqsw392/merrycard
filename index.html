@@ -35,7 +35,12 @@
   .hero h2 .hl{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
   .hero p{color:var(--muted);margin-top:12px;font-size:16px}
   .layout{display:grid;grid-template-columns:400px 1fr;gap:26px;margin-top:30px;align-items:start}
-  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  @media(max-width:900px){
+    .layout{grid-template-columns:1fr}
+    .preview-wrap{order:-1}
+    .card-shell{width:min(340px,88vw)}
+    .hero{padding:20px 6px 0}
+  }
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;backdrop-filter:blur(8px)}
   .panel h3{font-size:15px;letter-spacing:.4px;color:var(--accent);margin:18px 0 10px;text-transform:uppercase}
   .panel h3:first-child{margin-top:0}
@@ -239,7 +244,15 @@ const BLESSINGS = {
 const pick = a => a[Math.floor(Math.random()*a.length)];
 function generateBlessing(){
   const b = BLESSINGS[lang][state.tone];
-  return `${pick(b.open)} ${pick(b.mid)} ${pick(b.close)}`;
+  let open = pick(b.open);
+  const name = state.to.trim();
+  if(name){
+    // weave the recipient's name into the blessing so it feels personal
+    open = lang === "zh"
+      ? `${name}，${open.charAt(0).toLowerCase()}${open.slice(1)}`
+      : `${name}, ${open.charAt(0).toLowerCase()}${open.slice(1)}`;
+  }
+  return `${open} ${pick(b.mid)} ${pick(b.close)}`;
 }
 
 /* ============ card rendering ============ */
@@ -370,7 +383,7 @@ function drawDeco(th, r){
   }
   // hanging ornaments
   for(let i=0;i<5;i++){
-    const x = 130 + i*(W-260)/4 + (r()-0.5)*40, len = 70 + r()*110;
+    const x = 130 + i*(W-260)/4 + (r()-0.5)*40, len = 34 + r()*56;
     ctx.strokeStyle = th.accent+"66"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x,44); ctx.lineTo(x,44+len); ctx.stroke();
     const cols = ["#f87171","#fbbf24","#34d399","#7dd3fc","#f9a8d4"];
@@ -462,6 +475,7 @@ $("aiBtn").onclick = async ()=>{
   state.msg = generateBlessing();
   $("msgInput").value = state.msg;
   drawCard();
+  if(innerWidth <= 900) $("cardShell").scrollIntoView({behavior:"smooth", block:"center"});
   btn.disabled = false;
   btn.querySelector("span").textContent = t().aiBtn;
 };
