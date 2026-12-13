@@ -19,13 +19,14 @@ export async function onRequestPost({ request, env }) {
   const from = String(body.from || "").slice(0, 40).trim();
   const tone = TONES[body.tone] ? body.tone : "warm";
   const lang = body.lang === "zh" ? "zh" : "en";
+  const hint = String(body.hint || "").slice(0, 80).trim();
 
   const system = lang === "zh"
     ? "你是一位写圣诞贺卡祝福语的高手。只输出祝福语正文，不要标题、不要引号、不要解释。2到3句话，60到110个汉字，语言自然优美，避免套话和陈词滥调。"
     : "You write beautiful Christmas card blessings. Output only the blessing text: no title, no quotes, no explanation. 2-3 sentences, 40-70 words, natural and fresh, avoid cliches.";
   const user = lang === "zh"
-    ? `写一条圣诞祝福。语气：${TONES[tone].zh}。${to ? `收件人叫「${to}」，请自然地把名字写进祝福里。` : ""}${from ? `落款人是「${from}」，但不要写落款。` : ""}`
-    : `Write a Christmas blessing. Tone: ${TONES[tone].en}. ${to ? `The recipient is named "${to}"; weave the name in naturally. ` : ""}${from ? `It is from "${from}", but do not add a signature.` : ""}`;
+    ? `写一条圣诞祝福。语气：${TONES[tone].zh}。${to ? `收件人叫「${to}」，请自然地把名字写进祝福里。` : ""}${hint ? `请自然地融入这个专属细节：「${hint}」。` : ""}${from ? `落款人是「${from}」，但不要写落款。` : ""}`
+    : `Write a Christmas blessing. Tone: ${TONES[tone].en}. ${to ? `The recipient is named "${to}"; weave the name in naturally. ` : ""}${hint ? `Weave in this personal detail naturally: "${hint}". ` : ""}${from ? `It is from "${from}", but do not add a signature.` : ""}`;
 
   try {
     const res = await fetch("https://api.tokenfactory.nebius.com/v1/chat/completions", {
