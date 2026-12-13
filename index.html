@@ -131,6 +131,14 @@
       <div class="themes" id="themes"></div>
       <label data-i18n="toneLabel">Tone of the blessing</label>
       <div class="chips" id="tones"></div>
+      <label data-i18n="hintLabel">A personal touch (optional)</label>
+      <input type="text" id="hintInput" maxlength="80">
+      <label data-i18n="photoLabel">Your photo as background (optional)</label>
+      <div style="display:flex;gap:8px">
+        <button class="chip" id="photoBtn" type="button">📷 <span data-i18n="photoBtn">Choose photo</span></button>
+        <button class="chip hidden" id="photoRemove" type="button" data-i18n="photoRemove">Remove</button>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" class="hidden">
 
       <h3 data-i18n="step3">3 · The blessing</h3>
       <textarea id="msgInput" maxlength="320"></textarea>
@@ -176,7 +184,9 @@ const I18N = {
     copied:"Link copied — send it to someone you love 💌",
     downloaded:"Card saved 🎄", receivedTitle:(f)=>`${f} sent you a Christmas card`,
     tones:{warm:"Warm",funny:"Funny",romantic:"Romantic",formal:"Elegant"},
-    themes:{ice:"Ice Blue Night",red:"Classic Red",gold:"Golden Luxe",forest:"Pine Forest",pink:"Pink Dream",white:"Minimal White"}},
+    themes:{ice:"Ice Blue Night",red:"Classic Red",gold:"Golden Luxe",forest:"Pine Forest",pink:"Pink Dream",white:"Minimal White",aurora:"Aurora",ginger:"Gingerbread"},
+    hintLabel:"A personal touch (optional)", hintPh:"e.g. she just got a puppy / we met in the library",
+    photoLabel:"Your photo as background (optional)", photoBtn:"Choose photo", photoRemove:"Remove"},
   zh:{tagline:"AI 圣诞贺卡生成器",
     heroTitle:'把一份<span class="hl">圣诞魔法</span><br>送给在乎的人',
     heroSub:"选个设计，让 AI 写祝福，下载图片或分享链接。30 秒搞定，不用会设计。",
@@ -193,7 +203,9 @@ const I18N = {
     copied:"链接已复制，发给在乎的人吧 💌",
     downloaded:"贺卡已保存 🎄", receivedTitle:(f)=>`${f} 给你寄了一张圣诞贺卡`,
     tones:{warm:"温馨",funny:"搞笑",romantic:"浪漫",formal:"优雅"},
-    themes:{ice:"冰蓝星夜",red:"经典圣诞红",gold:"金色奢华",forest:"松林绿",pink:"粉色梦幻",white:"极简白"}}
+    themes:{ice:"冰蓝星夜",red:"经典圣诞红",gold:"金色奢华",forest:"松林绿",pink:"粉色梦幻",white:"极简白",aurora:"极光之夜",ginger:"姜饼小屋"},
+    hintLabel:"加点专属细节（可选）", hintPh:"比如：她刚养了小狗 / 我们在图书馆认识",
+    photoLabel:"用你的照片做背景（可选）", photoBtn:"选择照片", photoRemove:"移除"}
 };
 let lang = (navigator.language||"en").toLowerCase().startsWith("zh") ? "zh" : "en";
 const $ = id => document.getElementById(id);
@@ -206,9 +218,11 @@ const THEMES = {
   gold:  {bg:["#1a1206","#3a2a0a","#6b4e12"], glow:"#fbbf24", text:"#fff8e6", sub:"#fde68a", accent:"#f59e0b", deco:"star"},
   forest:{bg:["#06231a","#0b3d2c","#14532d"], glow:"#6ee7b7", text:"#ecfdf5", sub:"#a7f3d0", accent:"#fbbf24", deco:"tree"},
   pink:  {bg:["#3b1030","#6d2150","#a03a72"], glow:"#f9a8d4", text:"#fff0f7", sub:"#fbcfe8", accent:"#fde68a", deco:"heart"},
-  white: {bg:["#e8eef7","#f4f7fc","#ffffff"], glow:"#93c5fd", text:"#1e3a5f", sub:"#5b7aa6", accent:"#dc2626", deco:"snow"}
+  white: {bg:["#e8eef7","#f4f7fc","#ffffff"], glow:"#93c5fd", text:"#1e3a5f", sub:"#5b7aa6", accent:"#dc2626", deco:"snow"},
+  aurora:{bg:["#04121e","#0a2e3a","#14532d"], glow:"#34d399", text:"#ecfdf5", sub:"#a7f3d0", accent:"#a78bfa", deco:"star"},
+  ginger:{bg:["#2a1503","#5b3410","#8a5a24"], glow:"#f59e0b", text:"#fff7e8", sub:"#fcd9a8", accent:"#f87171", deco:"tree"}
 };
-const state = { to:"", from:"", msg:"", theme:"ice", tone:"warm" };
+const state = { to:"", from:"", msg:"", theme:"ice", tone:"warm", hint:"", photo:null };
 
 /* ============ blessing engine (Nebius Token Factory via /api/bless, template fallback) ============ */
 const BLESSINGS = {
@@ -252,7 +266,9 @@ function generateBlessing(){
       ? `${name}，${open.charAt(0).toLowerCase()}${open.slice(1)}`
       : `${name}, ${open.charAt(0).toLowerCase()}${open.slice(1)}`;
   }
-  return `${open} ${pick(b.mid)} ${pick(b.close)}`;
+  const hint = state.hint.trim();
+  const extra = hint ? (lang === "zh" ? `想到${hint}，就觉得这个冬天格外值得。` : `Thinking of ${hint} makes this winter feel extra special.`) : "";
+  return `${open} ${extra ? extra + " " : ""}${pick(b.mid)} ${pick(b.close)}`;
 }
 
 /* ============ card rendering ============ */
@@ -271,6 +287,14 @@ function drawCard(){
   const glow = ctx.createRadialGradient(W*0.78,H*0.16,40,W*0.78,H*0.16,560);
   glow.addColorStop(0, th.glow+"55"); glow.addColorStop(1,"transparent");
   ctx.fillStyle = glow; ctx.fillRect(0,0,W,H);
+  if(state.photo){
+    const img = state.photo, sc = Math.max(W/img.width, H/img.height);
+    const dw = img.width*sc, dh = img.height*sc;
+    ctx.drawImage(img, (W-dw)/2, (H-dh)/2, dw, dh);
+    const shade = ctx.createLinearGradient(0,0,0,H);
+    shade.addColorStop(0,"rgba(5,10,25,.55)"); shade.addColorStop(.5,"rgba(5,10,25,.38)"); shade.addColorStop(1,"rgba(5,10,25,.62)");
+    ctx.fillStyle = shade; ctx.fillRect(0,0,W,H);
+  }
   // stars / snow dots
   for(let i=0;i<150;i++){
     const x=r()*W, y=r()*H*0.92, rad=r()*2.6+0.6, a=0.25+r()*0.75;
@@ -453,6 +477,7 @@ function applyI18n(){
   $("toInput").placeholder = t().toPh;
   $("fromInput").placeholder = t().fromPh;
   $("msgInput").placeholder = t().msgPh;
+  $("hintInput").placeholder = t().hintPh;
   $("langBtn").textContent = lang === "zh" ? "EN" : "中文";
   buildPickers(); drawCard();
 }
@@ -465,6 +490,18 @@ function syncFromInputs(){
   drawCard();
 }
 ["toInput","fromInput","msgInput"].forEach(id=> $(id).addEventListener("input", syncFromInputs));
+$("hintInput").addEventListener("input", ()=>{ state.hint = $("hintInput").value; });
+$("photoBtn").onclick = ()=> $("photoInput").click();
+$("photoInput").onchange = ()=>{
+  const f = $("photoInput").files[0]; if(!f) return;
+  const img = new Image();
+  img.onload = ()=>{ state.photo = img; $("photoRemove").classList.remove("hidden"); drawCard(); };
+  img.src = URL.createObjectURL(f);
+};
+$("photoRemove").onclick = ()=>{
+  state.photo = null; $("photoInput").value = "";
+  $("photoRemove").classList.add("hidden"); drawCard();
+};
 
 $("aiBtn").onclick = async ()=>{
   const btn = $("aiBtn");
@@ -478,7 +515,7 @@ $("aiBtn").onclick = async ()=>{
     const res = await fetch("/api/bless", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({to:state.to.trim(), from:state.from.trim(), tone:state.tone, lang}),
+      body: JSON.stringify({to:state.to.trim(), from:state.from.trim(), tone:state.tone, lang, hint:state.hint.trim()}),
       signal: ctrl.signal
     });
     clearTimeout(timer);
