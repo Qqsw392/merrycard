@@ -129,6 +129,7 @@
 
       <h3 data-i18n="step2">2 · Pick a style</h3>
       <div class="themes" id="themes"></div>
+      <button class="chip" id="shuffleBtn" type="button" style="margin-top:10px">🎲 <span data-i18n="shuffleTheme">Shuffle style</span></button>
       <label data-i18n="toneLabel">Tone of the blessing</label>
       <div class="chips" id="tones"></div>
       <label data-i18n="hintLabel">A personal touch (optional)</label>
@@ -142,7 +143,12 @@
 
       <h3 data-i18n="step3">3 · The blessing</h3>
       <textarea id="msgInput" maxlength="320"></textarea>
-      <button class="btn btn-ai" id="aiBtn">✨ <span data-i18n="aiBtn">Write it with AI</span></button>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ai" id="aiBtn" style="flex:1">✨ <span data-i18n="aiBtn">Write it with AI</span></button>
+        <button class="btn btn-ghost" id="regenBtn" style="flex:none;margin-top:12px">↻ <span data-i18n="regen">Another one</span></button>
+      </div>
+      <label data-i18n="examplesLabel">Try an example</label>
+      <div class="chips" id="examples"></div>
 
       <div class="actions">
         <button class="btn btn-main" id="downloadBtn">⬇ <span data-i18n="download">Download PNG</span></button>
@@ -184,9 +190,10 @@ const I18N = {
     copied:"Link copied — send it to someone you love 💌",
     downloaded:"Card saved 🎄", receivedTitle:(f)=>`${f} sent you a Christmas card`,
     tones:{warm:"Warm",funny:"Funny",romantic:"Romantic",formal:"Elegant"},
-    themes:{ice:"Ice Blue Night",red:"Classic Red",gold:"Golden Luxe",forest:"Pine Forest",pink:"Pink Dream",white:"Minimal White",aurora:"Aurora",ginger:"Gingerbread"},
+    themes:{ice:"Ice Blue Night",red:"Classic Red",gold:"Golden Luxe",forest:"Pine Forest",pink:"Pink Dream",white:"Minimal White",aurora:"Aurora",ginger:"Gingerbread",candy:"Candy Shop",mint:"Mint Morning"},
     hintLabel:"A personal touch (optional)", hintPh:"e.g. she just got a puppy / we met in the library",
-    photoLabel:"Your photo as background (optional)", photoBtn:"Choose photo", photoRemove:"Remove"},
+    photoLabel:"Your photo as background (optional)", photoBtn:"Choose photo", photoRemove:"Remove",
+    shuffleTheme:"Shuffle style", examplesLabel:"Try an example", regen:"Another one"},
   zh:{tagline:"AI 圣诞贺卡生成器",
     heroTitle:'把一份<span class="hl">圣诞魔法</span><br>送给在乎的人',
     heroSub:"选个设计，让 AI 写祝福，下载图片或分享链接。30 秒搞定，不用会设计。",
@@ -203,9 +210,10 @@ const I18N = {
     copied:"链接已复制，发给在乎的人吧 💌",
     downloaded:"贺卡已保存 🎄", receivedTitle:(f)=>`${f} 给你寄了一张圣诞贺卡`,
     tones:{warm:"温馨",funny:"搞笑",romantic:"浪漫",formal:"优雅"},
-    themes:{ice:"冰蓝星夜",red:"经典圣诞红",gold:"金色奢华",forest:"松林绿",pink:"粉色梦幻",white:"极简白",aurora:"极光之夜",ginger:"姜饼小屋"},
+    themes:{ice:"冰蓝星夜",red:"经典圣诞红",gold:"金色奢华",forest:"松林绿",pink:"粉色梦幻",white:"极简白",aurora:"极光之夜",ginger:"姜饼小屋",candy:"糖果小铺",mint:"薄荷清晨"},
     hintLabel:"加点专属细节（可选）", hintPh:"比如：她刚养了小狗 / 我们在图书馆认识",
-    photoLabel:"用你的照片做背景（可选）", photoBtn:"选择照片", photoRemove:"移除"}
+    photoLabel:"用你的照片做背景（可选）", photoBtn:"选择照片", photoRemove:"移除",
+    shuffleTheme:"随机换风格", examplesLabel:"试试示例", regen:"换一句"}
 };
 let lang = (navigator.language||"en").toLowerCase().startsWith("zh") ? "zh" : "en";
 const $ = id => document.getElementById(id);
@@ -220,7 +228,9 @@ const THEMES = {
   pink:  {bg:["#3b1030","#6d2150","#a03a72"], glow:"#f9a8d4", text:"#fff0f7", sub:"#fbcfe8", accent:"#fde68a", deco:"heart"},
   white: {bg:["#e8eef7","#f4f7fc","#ffffff"], glow:"#93c5fd", text:"#1e3a5f", sub:"#5b7aa6", accent:"#dc2626", deco:"snow"},
   aurora:{bg:["#04121e","#0a2e3a","#14532d"], glow:"#34d399", text:"#ecfdf5", sub:"#a7f3d0", accent:"#a78bfa", deco:"star"},
-  ginger:{bg:["#2a1503","#5b3410","#8a5a24"], glow:"#f59e0b", text:"#fff7e8", sub:"#fcd9a8", accent:"#f87171", deco:"tree"}
+  ginger:{bg:["#2a1503","#5b3410","#8a5a24"], glow:"#f59e0b", text:"#fff7e8", sub:"#fcd9a8", accent:"#f87171", deco:"tree"},
+  candy: {bg:["#3b0764","#701a75","#be185d"], glow:"#f472b6", text:"#fdf4ff", sub:"#f5d0fe", accent:"#fbbf24", deco:"heart"},
+  mint:  {bg:["#042f2e","#065f46","#0d9488"], glow:"#5eead4", text:"#ecfdf5", sub:"#99f6e4", accent:"#fde68a", deco:"snow"}
 };
 const state = { to:"", from:"", msg:"", theme:"ice", tone:"warm", hint:"", photo:null };
 
@@ -479,7 +489,7 @@ function applyI18n(){
   $("msgInput").placeholder = t().msgPh;
   $("hintInput").placeholder = t().hintPh;
   $("langBtn").textContent = lang === "zh" ? "EN" : "中文";
-  buildPickers(); drawCard();
+  buildPickers(); buildExamples(); drawCard();
 }
 function toast(msg){
   const el = $("toast"); el.textContent = msg; el.classList.add("show");
@@ -628,6 +638,42 @@ if(!initFromURL()){
   $("msgInput").value = state.msg;
   applyI18n();
 }
+
+/* ============ v1.4: shuffle, regen, examples ============ */
+const EXAMPLES = [
+  {label:{en:"For Mom",zh:"给妈妈"}, theme:"red", tone:"warm",
+   to:{en:"Mom",zh:"妈妈"}, from:{en:"Alex",zh:"小明"},
+   msg:{en:"Thank you for every warm meal and every late-night worry. This Christmas, let me take care of you for a change.",zh:"谢谢你每一顿热饭、每一个操心的夜晚。这个圣诞，换我来照顾你。"}},
+  {label:{en:"For a crush",zh:"给喜欢的人"}, theme:"ice", tone:"romantic",
+   to:{en:"You",zh:"你"}, from:{en:"Me",zh:"我"},
+   msg:{en:"The snow is falling and I keep thinking of you. Merry Christmas — may your winter be as warm as your smile.",zh:"雪落下来的时候，我总会想起你。圣诞快乐，愿你的冬天和你的笑一样暖。"}},
+  {label:{en:"For a friend",zh:"给朋友"}, theme:"candy", tone:"funny",
+   to:{en:"Buddy",zh:"老铁"}, from:{en:"Your partner in crime",zh:"你的共犯"},
+   msg:{en:"May your holidays be filled with snacks, naps, and zero group-project messages. You have earned it.",zh:"愿你的假期只有零食、午睡，没有一条小组作业的消息。你值得。"}},
+  {label:{en:"Elegant",zh:"优雅款"}, theme:"gold", tone:"formal",
+   to:{en:"Dear friend",zh:"亲爱的朋友"}, from:{en:"With gratitude",zh:"谨致谢忱"},
+   msg:{en:"Wishing you a season of quiet light, good company, and moments worth keeping.",zh:"愿这个季节有安静的光、相伴的人，和值得珍藏的时刻。"}}
+];
+function buildExamples(){
+  const w = $("examples"); if(!w) return; w.innerHTML = "";
+  for(const ex of EXAMPLES){
+    const c = document.createElement("button");
+    c.className = "chip"; c.textContent = ex.label[lang];
+    c.onclick = ()=>{
+      state.theme = ex.theme; state.tone = ex.tone;
+      state.to = ex.to[lang]; state.from = ex.from[lang]; state.msg = ex.msg[lang];
+      $("toInput").value = state.to; $("fromInput").value = state.from; $("msgInput").value = state.msg;
+      buildPickers(); drawCard();
+    };
+    w.appendChild(c);
+  }
+}
+$("shuffleBtn").onclick = ()=>{
+  const keys = Object.keys(THEMES).filter(k=>k!==state.theme);
+  state.theme = keys[Math.floor(Math.random()*keys.length)];
+  buildPickers(); drawCard();
+};
+$("regenBtn").onclick = ()=> $("aiBtn").click();
 </script>
 </body>
 </html>
