@@ -489,7 +489,7 @@ function applyI18n(){
   $("msgInput").placeholder = t().msgPh;
   $("hintInput").placeholder = t().hintPh;
   $("langBtn").textContent = lang === "zh" ? "EN" : "中文";
-  buildPickers(); buildExamples(); drawCard();
+  buildPickers(); drawCard();
 }
 function toast(msg){
   const el = $("toast"); el.textContent = msg; el.classList.add("show");
@@ -557,7 +557,7 @@ $("shareBtn").onclick = async ()=>{
   try{ await navigator.clipboard.writeText(url); toast(t().copied); }
   catch{ prompt("Copy your card link:", url); }
 };
-$("langBtn").onclick = ()=>{ lang = lang==="zh" ? "en" : "zh"; applyI18n(); };
+$("langBtn").onclick = ()=>{ lang = lang==="zh" ? "en" : "zh"; applyI18n(); buildExamples(); };
 $("makeOwnBtn").onclick = ()=>{
   history.replaceState(null,"",location.pathname);
   $("receivedBox").classList.remove("show");
@@ -674,6 +674,7 @@ $("shuffleBtn").onclick = ()=>{
   buildPickers(); drawCard();
 };
 $("regenBtn").onclick = ()=> $("aiBtn").click();
+buildExamples();
 </script>
 </body>
 </html>
