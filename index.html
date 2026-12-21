@@ -234,7 +234,7 @@ const THEMES = {
 };
 const state = { to:"", from:"", msg:"", theme:"ice", tone:"warm", hint:"", photo:null };
 
-/* ============ blessing engine (Nebius Token Factory via /api/bless, template fallback) ============ */
+/* ============ blessing engine (AntDigital MaaS via /api/bless, template fallback) ============ */
 const BLESSINGS = {
   en:{
     warm:{open:["Wishing you a Christmas wrapped in warmth and light.","May your holidays be as kind as you make every ordinary day.","Sending you a little pocket of peace this Christmas."],
@@ -517,7 +517,7 @@ $("aiBtn").onclick = async ()=>{
   const btn = $("aiBtn");
   btn.disabled = true;
   btn.querySelector("span").textContent = t().aiBusy;
-  // Nebius Token Factory via our Cloudflare Pages Function; template fallback if offline
+  // AntDigital MaaS via our Cloudflare Pages Function; template fallback if offline
   let text = "";
   try{
     const ctrl = new AbortController();
