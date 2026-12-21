@@ -190,7 +190,7 @@ const I18N = {
     copied:"Link copied — send it to someone you love 💌",
     downloaded:"Card saved 🎄", receivedTitle:(f)=>`${f} sent you a Christmas card`,
     tones:{warm:"Warm",funny:"Funny",romantic:"Romantic",formal:"Elegant"},
-    themes:{ice:"Ice Blue Night",red:"Classic Red",gold:"Golden Luxe",forest:"Pine Forest",pink:"Pink Dream",white:"Minimal White",aurora:"Aurora",ginger:"Gingerbread",candy:"Candy Shop",mint:"Mint Morning"},
+    themes:{ice:"Ice Blue Night",red:"Classic Red",gold:"Golden Luxe",forest:"Pine Forest",pink:"Pink Dream",white:"Minimal White",aurora:"Aurora",ginger:"Gingerbread",candy:"Candy Shop",mint:"Mint Morning",train:"Starlight Express",study:"Winter Study",market:"Snowlit Market",cabin:"Polar Cabin",jazz:"Christmas Jazz",onsen:"Mountain Onsen"},
     hintLabel:"A personal touch (optional)", hintPh:"e.g. she just got a puppy / we met in the library",
     photoLabel:"Your photo as background (optional)", photoBtn:"Choose photo", photoRemove:"Remove",
     shuffleTheme:"Shuffle style", examplesLabel:"Try an example", regen:"Another one"},
@@ -210,7 +210,7 @@ const I18N = {
     copied:"链接已复制，发给在乎的人吧 💌",
     downloaded:"贺卡已保存 🎄", receivedTitle:(f)=>`${f} 给你寄了一张圣诞贺卡`,
     tones:{warm:"温馨",funny:"搞笑",romantic:"浪漫",formal:"优雅"},
-    themes:{ice:"冰蓝星夜",red:"经典圣诞红",gold:"金色奢华",forest:"松林绿",pink:"粉色梦幻",white:"极简白",aurora:"极光之夜",ginger:"姜饼小屋",candy:"糖果小铺",mint:"薄荷清晨"},
+    themes:{ice:"冰蓝星夜",red:"经典圣诞红",gold:"金色奢华",forest:"松林绿",pink:"粉色梦幻",white:"极简白",aurora:"极光之夜",ginger:"姜饼小屋",candy:"糖果小铺",mint:"薄荷清晨",train:"星空列车",study:"冬日书房",market:"雪夜集市",cabin:"极地小屋",jazz:"圣诞爵士",onsen:"山间温泉"},
     hintLabel:"加点专属细节（可选）", hintPh:"比如：她刚养了小狗 / 我们在图书馆认识",
     photoLabel:"用你的照片做背景（可选）", photoBtn:"选择照片", photoRemove:"移除",
     shuffleTheme:"随机换风格", examplesLabel:"试试示例", regen:"换一句"}
@@ -230,7 +230,13 @@ const THEMES = {
   aurora:{bg:["#04121e","#0a2e3a","#14532d"], glow:"#34d399", text:"#ecfdf5", sub:"#a7f3d0", accent:"#a78bfa", deco:"star"},
   ginger:{bg:["#2a1503","#5b3410","#8a5a24"], glow:"#f59e0b", text:"#fff7e8", sub:"#fcd9a8", accent:"#f87171", deco:"tree"},
   candy: {bg:["#3b0764","#701a75","#be185d"], glow:"#f472b6", text:"#fdf4ff", sub:"#f5d0fe", accent:"#fbbf24", deco:"heart"},
-  mint:  {bg:["#042f2e","#065f46","#0d9488"], glow:"#5eead4", text:"#ecfdf5", sub:"#99f6e4", accent:"#fde68a", deco:"snow"}
+  mint:  {bg:["#042f2e","#065f46","#0d9488"], glow:"#5eead4", text:"#ecfdf5", sub:"#99f6e4", accent:"#fde68a", deco:"snow"},
+  train:{bg:["#0b1026", "#1b2a5e", "#3d4f8a"], glow:"#ffd98a", text:"#fff4dc", sub:"#c3cdf0", accent:"#ffb347", deco:"star"},
+  study:{bg:["#2a1a12", "#5c3a24", "#a9713f"], glow:"#ffc978", text:"#fff1dd", sub:"#e0c3a0", accent:"#c1502e", deco:"tree"},
+  market:{bg:["#2b1330", "#6b2447", "#c25a63"], glow:"#ffcf6b", text:"#fff3e6", sub:"#f0c2c8", accent:"#ff8a5c", deco:"snow"},
+  cabin:{bg:["#0d2230", "#1f4a5c", "#5d8fa3"], glow:"#ffe6a8", text:"#f2fbff", sub:"#bcd8e4", accent:"#f4a259", deco:"moon"},
+  jazz:{bg:["#140b1f", "#3b1f4d", "#7a4a6b"], glow:"#f5c26b", text:"#fdf0e2", sub:"#d5b8d8", accent:"#e0705f", deco:"heart"},
+  onsen:{bg:["#12302c", "#2f5c50", "#7fa893"], glow:"#ffe2b0", text:"#f4fff8", sub:"#cfe3d6", accent:"#e8836b", deco:"snow"}
 };
 const state = { to:"", from:"", msg:"", theme:"ice", tone:"warm", hint:"", photo:null };
 
@@ -641,6 +647,12 @@ if(!initFromURL()){
 
 /* ============ v1.4: shuffle, regen, examples ============ */
 const EXAMPLES = [
+  {label:{en:"Starlight train",zh:"星空列车"}, theme:"train", tone:"romantic",
+   to:{en:"You",zh:"你"}, from:{en:"Me",zh:"我"},
+   msg:{en:"May this midnight train carry you across a sea of stars, straight into the arms of someone who misses you.",zh:"愿这趟开往圣诞的夜车，载着你穿过星海，稳稳抵达想念的人身边。"}},
+  {label:{en:"Cozy study",zh:"冬日书房"}, theme:"study", tone:"warm",
+   to:{en:"Friend",zh:"朋友"}, from:{en:"Alex",zh:"小明"},
+   msg:{en:"The fire turns the pages, snow falls without a sound — may your winter hold warm tea, a good book, and someone waiting up for you.",zh:"炉火翻着书页，窗外落雪无声，愿你这个冬天有热茶、有好书、有人等你回家。"}},
   {label:{en:"For Mom",zh:"给妈妈"}, theme:"red", tone:"warm",
    to:{en:"Mom",zh:"妈妈"}, from:{en:"Alex",zh:"小明"},
    msg:{en:"Thank you for every warm meal and every late-night worry. This Christmas, let me take care of you for a change.",zh:"谢谢你每一顿热饭、每一个操心的夜晚。这个圣诞，换我来照顾你。"}},
