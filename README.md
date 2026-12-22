@@ -4,11 +4,14 @@
 
 **Live demo:** https://merrycard-aix.pages.dev/
 
+> 🗳️ **People's Choice voting is open!** If you like MerryCard, please [vote for it here](https://app.merryshipmas.com/try/merrycard-ai-christmas-card-generato-d0b662) — voting closes Dec 24, 07:59 Beijing time. Thank you!
+
+
 Built solo for the [Merry Shipmas](https://merryshipmas.com/) hackathon (December 2026). Real people are already using it to send cards to family and friends.
 
 ## Features
 
-- **10 hand-drawn themes** — Ice Blue Night, Classic Red, Golden Luxe, Pine Forest, Pink Dream, Minimal White, Aurora, Gingerbread, Candy Shop, Mint Morning. Every card is rendered on canvas, pixel by pixel.
+- **16 hand-drawn themes** — Ice Blue Night, Classic Red, Golden Luxe, Pine Forest, Pink Dream, Minimal White, Aurora, Gingerbread, Candy Shop, Mint Morning. Every card is rendered on canvas, pixel by pixel.
 - **AI-written blessings** — pick a tone (warm, funny, romantic, elegant), add the recipient's name and one personal detail ("she just got a puppy"), and the blessing is written around it. Bilingual: English and Chinese.
 - **Your photo as the background** — upload a picture and it becomes the card face, with a soft shade so the words stay readable.
 - **Share link with an envelope animation** — the card travels inside the URL. Whoever opens it taps an envelope and the card unfolds with confetti.
